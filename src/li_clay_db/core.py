@@ -14,7 +14,7 @@ M_O = 15.999
 M_LI2O = 2 * M_LI + M_O
 LI_IN_LI2O = 2 * M_LI / M_LI2O  # 0.4645
 
-EVIDENCE = ("abstract", "table", "figure", "report")
+EVIDENCE = ("abstract", "table", "figure", "report", "unverified")
 
 
 def li2o_to_li_ppm(li2o_wt: float) -> float:

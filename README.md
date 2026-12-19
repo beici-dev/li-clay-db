@@ -33,9 +33,21 @@ PYTHONPATH=src python3 -m li_clay_db validate data/seed.jsonl --out data/process
 
 输出：每条记录的问题、重复项、以及展平成 CSV（含 `li_ppm_derived`）。
 
+## 证据等级
+
+| 等级 | 含义 |
+| --- | --- |
+| `table` | 论文表格里的数字 |
+| `figure` | 从图件读出的数字 |
+| `abstract` | 摘要里的数字 |
+| `report` | 报告/学位论文里的数字 |
+| `unverified` | 只在检索片段里见过，还没在原文页核实 |
+
 ## 现状与下一步
 
-- 当前种子：4 条（Xiaoshiqiao、Thacker Pass ×2、一处 Li 富集黏土岩区间），全部摘要/报告级。
+- 当前种子：4 条（Xiaoshiqiao、Thacker Pass ×2、一处 Li 富集黏土岩区间），其中 1 条为 `unverified`。
+- 2026-12-20 尝试全文提取：CGS 期刊页只给出全国总量摘要，NSF PAR 的 PDF 无法获取。全文是当前的瓶颈。
+- 下一步：读开放获取全文，把 `table` 级数据逐篇加进来；付费墙内的论文由你手动录入。
 - 下一步：读开放获取全文，把 `table` 级数据逐篇加进来；付费墙内的论文由你手动录入。
 - 与 `sedchem` 相同的原则：保留源 DOI、显式单位校验、质控标志。
 
