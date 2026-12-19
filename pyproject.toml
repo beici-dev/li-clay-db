@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "li-clay-db"
+version = "0.1.0"
+description = "A literature database of clay-type lithium deposits: every row carries its source and evidence level."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "beici-dev" }]
+
+[tool.setuptools.packages.find]
+where = ["src"]

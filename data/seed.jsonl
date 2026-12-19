@@ -1,0 +1,6 @@
+# 每行一个记录，JSONL；字段见 src/li_clay_db/core.py 的 Record。
+# 只收录能给出 source 的值；摘要里的数字标 evidence=abstract。
+{"deposit": "Xiaoshiqiao", "region": "Yuxi, Yunnan", "country": "CN", "li2o_wt": 0.10, "evidence": "abstract", "source": "https://www.cgsjournals.com/zgdzyw/cn/article/doi/10.31035/cg2022054", "notes": "Li2O 平均品位约 0.10 wt%，Li2O 资源量约 340,000 t（摘要级）"}
+{"deposit": "Thacker Pass", "region": "McDermitt caldera, Nevada", "country": "US", "li_ppm": 2900, "evidence": "report", "source": "https://essopenarchive.org/doi/pdf/10.1002/essoar.10500817.1", "notes": "242 Mt @ 0.29% Li 资源量（报告级）"}
+{"deposit": "Thacker Pass", "region": "McDermitt caldera, Nevada", "country": "US", "li_ppm": 3000, "evidence": "abstract", "source": "https://gsa.confex.com/gsa/2021AM/webprogram/Paper366596.html", "notes": "平均资源品位约 3,000 ppm（摘要级）"}
+{"deposit": "Li-rich claystone", "li_ppm": 29.8, "li_ppm_max": 6790, "evidence": "abstract", "source": "https://www.sciencedirect.com/science/article/abs/pii/S1342937X2600273X", "notes": "全岩 Li 范围 29.80–6,790 ppm（摘要级；矿床与地区未在摘要中给出，不猜）"}
