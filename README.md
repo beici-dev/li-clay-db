@@ -28,10 +28,21 @@
 ## 用法
 
 ```bash
+# 校验并展平
 PYTHONPATH=src python3 -m li_clay_db validate data/seed.jsonl --out data/processed/seed.csv
+
+# 1) 按 DOI 找开放获取全文位置（OpenAlex，无需 key；加 --email 可查 Unpaywall）
+python3 scripts/find_fulltext.py --seed data/seed.jsonl
+
+# 2) 抓取全文（PDF/HTML）、缓存到 data/fulltext/，并抽取 Li 数值候选
+python3 scripts/fulltext.py https://example.org/paper.pdf
+# 也可以直接给 DOI：自动用 OpenAlex 给出的 OA 链接
+python3 scripts/fulltext.py 10.31035/cg2022054
 ```
 
-输出：每条记录的问题、重复项、以及展平成 CSV（含 `li_ppm_derived`）。
+`validate` 输出：每条记录的问题、重复项、以及展平成 CSV（含 `li_ppm_derived`）。
+
+`fulltext.py` 只产出候选（行号 + 原文上下文 + 单位），不会自动入库：人工核验后把确认的数字写进 `data/seed.jsonl`，标上 `evidence`，再跑 `validate`。缓存目录 `data/fulltext/` 不入库（全文有版权）。
 
 ## 证据等级
 
@@ -46,9 +57,9 @@ PYTHONPATH=src python3 -m li_clay_db validate data/seed.jsonl --out data/process
 ## 现状与下一步
 
 - 当前种子：4 条（Xiaoshiqiao、Thacker Pass ×2、一处 Li 富集黏土岩区间），其中 1 条为 `unverified`。
-- 2026-12-20 尝试全文提取：CGS 期刊页只给出全国总量摘要，NSF PAR 的 PDF 无法获取。全文是当前的瓶颈。
-- 下一步：读开放获取全文，把 `table` 级数据逐篇加进来；付费墙内的论文由你手动录入。
-- 下一步：读开放获取全文，把 `table` 级数据逐篇加进来；付费墙内的论文由你手动录入。
+- 全文工具：`find_fulltext.py` 找 OA 位置，`fulltext.py` 抓取、缓存并抽取 Li 候选（PDF 依赖 pdftotext）。
+- 2026-12-20 尝试全文提取：CGS 期刊页只给出全国总量摘要，NSF PAR 的 PDF 无法获取。全文仍是当前的瓶颈。
+- 下一步：用全文工具读开放获取论文，把 `table` 级数据逐篇人工核验后加进来；付费墙内的论文由你手动录入。
 - 与 `sedchem` 相同的原则：保留源 DOI、显式单位校验、质控标志。
 
 ## 局限
