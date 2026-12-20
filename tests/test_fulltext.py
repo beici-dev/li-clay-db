@@ -25,6 +25,9 @@ class HtmlTest(unittest.TestCase):
         text = html_to_text("<table><tr><td>Li2O</td><td>0.18</td></tr></table>")
         self.assertIn("Li2O\t0.18", text)
 
+    def test_entities_decode(self):
+        self.assertIn("Li < 100 ppm", html_to_text("<p>Li &lt; 100 ppm</p>"))
+
 
 class ExtractTextTest(unittest.TestCase):
     def test_html_bytes(self):
@@ -52,6 +55,18 @@ class CandidateTest(unittest.TestCase):
 
     def test_li2o_percent(self):
         self.assertIn(("li2o_wt", 0.18, None), self.kinds("Li2O 平均品位 0.18 wt%"))
+
+    def test_fullwidth_percent_and_subscript(self):
+        self.assertIn(("li2o_wt", 0.1, None), self.kinds("Li₂O 0.10％"))
+
+    def test_range_with_zhi(self):
+        self.assertIn(("li_ppm", 100.0, 500.0), self.kinds("Li 100至500 ppm"))
+
+    def test_ppb_unit(self):
+        self.assertIn(("li_ppb", 500.0, None), self.kinds("Li 500 ppb"))
+
+    def test_label_digit_is_not_a_value(self):
+        self.assertEqual(self.kinds("Li2O"), [])
 
     def test_li_ppm_with_comma(self):
         kinds = self.kinds("Li 浓度为 2,900 ppm")
