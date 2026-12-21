@@ -1,5 +1,7 @@
 # li-clay-db
 
+[![CI](https://github.com/beici-dev/li-clay-db/actions/workflows/ci.yml/badge.svg)](https://github.com/beici-dev/li-clay-db/actions/workflows/ci.yml)
+
 > 碳酸盐黏土型锂矿的文献数据库：每一行都有来源。
 
 ## 用文献数据，可行吗？
