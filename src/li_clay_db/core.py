@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -62,8 +63,8 @@ def validate(record: Record) -> list[str]:
         errors.append("至少要有一个 Li 值")
     for name in ("li_ppm", "li_ppm_max", "li2o_wt"):
         v = getattr(record, name)
-        if v is not None and v <= 0:
-            errors.append(f"{name} 必须为正")
+        if v is not None and (not math.isfinite(v) or v <= 0):
+            errors.append(f"{name} 必须为正的有限数")
     if (record.li_ppm is not None and record.li_ppm_max is not None
             and record.li_ppm_max < record.li_ppm):
         errors.append("li_ppm_max 小于 li_ppm")

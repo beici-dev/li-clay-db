@@ -38,6 +38,10 @@ class ValidateTest(unittest.TestCase):
     def test_negative(self):
         self.assertTrue(validate(Record(deposit="X", li_ppm=-1, source="u")))
 
+    def test_non_finite(self):
+        self.assertTrue(validate(Record(deposit="X", li_ppm=float("nan"), source="u")))
+        self.assertTrue(validate(Record(deposit="X", li_ppm=float("inf"), source="u")))
+
 
 class DerivedTest(unittest.TestCase):
     def test_from_li2o(self):

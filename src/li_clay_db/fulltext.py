@@ -71,8 +71,11 @@ def pdf_to_text(data: bytes) -> str:
     with tempfile.NamedTemporaryFile(suffix=".pdf") as fh:
         fh.write(data)
         fh.flush()
-        proc = subprocess.run([exe, "-layout", "-enc", "UTF-8", fh.name, "-"],
-                              capture_output=True, timeout=120)
+        try:
+            proc = subprocess.run([exe, "-layout", "-enc", "UTF-8", fh.name, "-"],
+                                  capture_output=True, timeout=120)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            raise RuntimeError(f"pdftotext 执行失败：{e}") from e
     if proc.returncode != 0:
         msg = proc.stderr.decode("utf-8", "replace").strip()
         raise RuntimeError(f"pdftotext 失败：{msg or proc.returncode}")
@@ -88,7 +91,10 @@ def extract_text(data: bytes, content_type: str = "") -> str:
     m = re.search(r"charset=([\w-]+)", ct)
     if m:
         charset = m.group(1)
-    text = data.decode(charset, "replace")
+    try:
+        text = data.decode(charset, "replace")
+    except LookupError:
+        text = data.decode("utf-8", "replace")
     if "html" in ct or re.search(r"<(?:!doctype|html|head|body|p|div)\b", text[:2000], re.I):
         return html_to_text(text)
     return text

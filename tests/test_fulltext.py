@@ -42,6 +42,9 @@ class ExtractTextTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 pdf_to_text(b"%PDF-1.4")
 
+    def test_unknown_charset_falls_back(self):
+        self.assertIn("Li 100 ppm", extract_text(b"Li 100 ppm", "text/plain; charset=not-a-codec"))
+
 
 class NormalizeTest(unittest.TestCase):
     def test_subscript_and_dashes(self):
