@@ -6,6 +6,7 @@
 用法:
     python3 scripts/fulltext.py https://example.org/paper.pdf
     python3 scripts/fulltext.py 10.31035/cg2022054
+    python3 scripts/fulltext.py --resolver scihub-cli 10.31035/cg2022054
     python3 scripts/fulltext.py --out data/fulltext paper.pdf
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from li_clay_db.fulltext import Candidate, extract_li_candidates, extract_text  # noqa: E402
 from li_clay_db.oa import extract_dois, normalize_doi, openalex_locations, openalex_url  # noqa: E402
+from li_clay_db.resolvers import fetch_with_scihub_cli  # noqa: E402
 
 UA = "li-clay-db/0.1 (+https://github.com/beici-dev/li-clay-db)"
 
@@ -82,20 +84,34 @@ def main(argv: list[str] | None = None) -> int:
                     help="缓存目录（默认 data/fulltext/）")
     ap.add_argument("--no-scan", action="store_true", help="只保存全文，不抽取 Li 候选")
     ap.add_argument("--max", type=int, default=25, help="每个来源最多显示多少条候选")
+    ap.add_argument("--resolver", choices=("openalex", "scihub-cli"), default="openalex",
+                    help="DOI 的解析方式（默认 openalex；scihub-cli 调用外部 scihub-cli）")
+    ap.add_argument("--scihub-cmd", help="scihub-cli 可执行文件或命令（默认取 SCIHUB_CLI 或 scihub-cli）")
+    ap.add_argument("--email", help="传给 scihub-cli 的 Unpaywall 邮箱（可选）")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
     failed = 0
     for target in args.targets:
+        resolver_meta: dict = {}
         try:
             if target.startswith(("http://", "https://")):
                 data, ctype, final_url = _fetch(target)
+                resolver_name = "direct"
             elif Path(target).exists():
                 data = Path(target).read_bytes()
                 ctype, final_url = "", str(Path(target).resolve())
+                resolver_name = "direct"
+            elif args.resolver == "scihub-cli":
+                fetched = fetch_with_scihub_cli(
+                    normalize_doi(target), cmd=args.scihub_cmd, email=args.email)
+                data, ctype, final_url = fetched.data, fetched.content_type, fetched.url
+                resolver_name = "scihub-cli"
+                resolver_meta = fetched.meta
             else:
                 final_url = _resolve_doi(normalize_doi(target))
                 data, ctype, final_url = _fetch(final_url)
+                resolver_name = "openalex"
         except Exception as e:
             print(f"[失败] {target}: {e}", file=sys.stderr)
             failed += 1
@@ -119,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         meta = {
             "target": target,
             "url": final_url,
+            "resolver": resolver_name,
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "sha256": hashlib.sha256(data).hexdigest(),
             "content_type": ctype,
@@ -126,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
             "text_chars": len(text),
             "candidates": len(candidates),
         }
+        meta.update(resolver_meta)
         (args.out / f"{slug}.meta.json").write_text(
             json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

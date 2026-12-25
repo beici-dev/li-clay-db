@@ -40,6 +40,10 @@ python3 scripts/find_fulltext.py --seed data/seed.jsonl
 python3 scripts/fulltext.py https://example.org/paper.pdf
 # 也可以直接给 DOI：自动用 OpenAlex 给出的 OA 链接
 python3 scripts/fulltext.py 10.31035/cg2022054
+
+# 3) 可选：DOI 改用外部 scihub-cli（多源 + Sci-Hub 兜底；需自行安装 pip install scihub-cli）
+python3 scripts/fulltext.py --resolver scihub-cli 10.31035/cg2022054
+# --scihub-cmd 或环境变量 SCIHUB_CLI 可指定可执行文件；--email 可选传给 Unpaywall
 ```
 
 `validate` 输出：每条记录的问题、重复项、以及展平成 CSV（含 `li_ppm_derived`）。
@@ -60,6 +64,7 @@ python3 scripts/fulltext.py 10.31035/cg2022054
 
 - 当前种子：4 条（Xiaoshiqiao、Thacker Pass ×2、一处 Li 富集黏土岩区间），其中 1 条为 `unverified`。
 - 全文工具：`find_fulltext.py` 找 OA 位置，`fulltext.py` 抓取、缓存并抽取 Li 候选（PDF 依赖 pdftotext）。
+- 可选解析器：`fulltext.py --resolver scihub-cli` 调用外部 `scihub-cli`（MIT）取 PDF，校验 `%PDF-` 后走同一套文本抽取与候选流程；`data/fulltext/*.meta.json` 记录 `resolver`/`source`/`title`/`year`。核心仍零第三方依赖。scihub-cli 对 2021 年后的论文默认只走 OA 源。
 - 2026-12-20 尝试全文提取：CGS 期刊页只给出全国总量摘要，NSF PAR 的 PDF 无法获取。全文仍是当前的瓶颈。
 - 下一步：用全文工具读开放获取论文，把 `table` 级数据逐篇人工核验后加进来；付费墙内的论文由你手动录入。
 - 与 `sedchem` 相同的原则：保留源 DOI、显式单位校验、质控标志。
